@@ -236,6 +236,16 @@ class TestFoldSessionSummary:
         )
         assert s["data"]["first_prompt"] == "! git status"
 
+    def test_first_prompt_mentioning_bash_input_keeps_its_text(self) -> None:
+        text = "Explain what <bash-input>pwd</bash-input> means"
+        s = fold_session_summary(None, KEY, [_user(text)])
+        assert s["data"]["first_prompt"] == text
+
+    def test_first_prompt_bash_input_truncated(self) -> None:
+        cmd = "echo " + "x" * 260
+        s = fold_session_summary(None, KEY, [_user(f"<bash-input>{cmd}</bash-input>")])
+        assert s["data"]["first_prompt"] == f"! {cmd}"[:200] + "\u2026"
+
     def test_first_prompt_truncated(self) -> None:
         s = fold_session_summary(None, KEY, [_user("x" * 300)])
         assert len(s["data"]["first_prompt"]) <= 201

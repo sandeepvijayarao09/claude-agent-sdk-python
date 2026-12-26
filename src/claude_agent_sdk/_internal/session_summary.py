@@ -104,12 +104,10 @@ def _fold_first_prompt(data: dict[str, Any], entry: dict[str, Any]) -> None:
             if not data.get("command_fallback"):
                 data["command_fallback"] = cmd_match.group(1)
             continue
-        bash_match = _BASH_INPUT_RE.search(result)
+        bash_match = _BASH_INPUT_RE.fullmatch(result)
         if bash_match:
-            data["first_prompt"] = f"! {bash_match.group(1).strip()}"
-            data["first_prompt_locked"] = True
-            return
-        if _SKIP_FIRST_PROMPT_PATTERN.match(result):
+            result = f"! {bash_match.group(1).strip()}"
+        elif _SKIP_FIRST_PROMPT_PATTERN.match(result):
             continue
         if len(result) > 200:
             result = result[:200].rstrip() + "\u2026"
